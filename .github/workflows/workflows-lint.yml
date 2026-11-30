@@ -40,7 +40,7 @@ jobs:
       - name: Mint an installation token
         id: app-token
         if: ${{ inputs.private-repositories != '' }}
-        uses: actions/create-github-app-token@v3.3.0
+        uses: actions/create-github-app-token@v3.4.0
         with:
           client-id: ${{ inputs.app-client-id }}
           private-key: ${{ secrets.app-private-key }}
@@ -67,7 +67,7 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
 
       - name: zizmor
-        uses: zizmorcore/zizmor-action@v0.8.1
+        uses: zizmorcore/zizmor-action@v0.9.2
         with:
           advanced-security: false
           annotations: true
