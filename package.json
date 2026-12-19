@@ -1,7 +1,7 @@
 {
 	"name": "id_toolbox",
 	"description": "Shared dev tooling for iDStudio TypeScript projects: FiveM resources, React sites and Bun servers.",
-	"version": "4.0.0",
+	"version": "4.0.1",
 	"license": "MIT",
 	"private": true,
 	"type": "module",

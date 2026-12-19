@@ -21,7 +21,7 @@ Outillage de dev partagé par les projets TypeScript d'iDStudio : ressources Fiv
 "devDependencies": {
 	"@biomejs/biome": "^2.6.11",
 	"@types/bun": "^1.5.0",
-	"id_toolbox": "github:iDStudi0/id_toolbox#v4.0.0",
+	"id_toolbox": "github:iDStudi0/id_toolbox#v4.0.1",
 	"typescript": "^7.1.2"
 }
 ```
@@ -451,7 +451,7 @@ concurrency:
 jobs:
   checks:
     if: ${{ !github.event.pull_request.draft }}
-    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.1
     permissions:
       contents: read
       packages: read
@@ -481,7 +481,7 @@ concurrency:
 
 jobs:
   workflows-lint:
-    uses: iDStudi0/id_toolbox/.github/workflows/workflows-lint.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/workflows-lint.yml@<sha> # v4.0.1
     permissions:
       contents: read
 ```
@@ -504,14 +504,14 @@ concurrency:
 
 jobs:
   checks:
-    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.1
     permissions:
       contents: read
       packages: read
 
   release:
     needs: checks
-    uses: iDStudi0/id_toolbox/.github/workflows/github-release.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/github-release.yml@<sha> # v4.0.1
     permissions:
       contents: write
 ```
@@ -521,7 +521,7 @@ Une lib publiée sur GitHub Packages insère la publication entre les deux :
 ```yaml
 jobs:
   checks:
-    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.1
     permissions:
       contents: read
       packages: read
@@ -530,14 +530,14 @@ jobs:
 
   publish:
     needs: checks
-    uses: iDStudi0/id_toolbox/.github/workflows/publish-package.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/publish-package.yml@<sha> # v4.0.1
     permissions:
       contents: read
       packages: write
 
   release:
     needs: publish
-    uses: iDStudi0/id_toolbox/.github/workflows/github-release.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/github-release.yml@<sha> # v4.0.1
     permissions:
       contents: write
 ```
@@ -549,7 +549,7 @@ Une ressource FiveM vérifie sa version dans son propre job de release :
   with:
     persist-credentials: false
 
-- uses: iDStudi0/id_toolbox/.github/actions/fivem-version-check@<sha> # v4.0.0
+- uses: iDStudi0/id_toolbox/.github/actions/fivem-version-check@<sha> # v4.0.1
   with:
     tag: ${{ github.ref_name }}
 ```
@@ -559,7 +559,7 @@ Un projet Docker déployé sur un runner self-hosted construit ses images, dépl
 ```yaml
 jobs:
   build:
-    uses: iDStudi0/id_toolbox/.github/workflows/bake-push.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/bake-push.yml@<sha> # v4.0.1
     permissions:
       contents: read
       packages: write
@@ -580,7 +580,7 @@ jobs:
 
   prune:
     needs: deploy
-    uses: iDStudi0/id_toolbox/.github/workflows/ghcr-prune.yml@<sha> # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/ghcr-prune.yml@<sha> # v4.0.1
     permissions:
       packages: write
     with:
