@@ -1,6 +1,8 @@
 {
 	"extends": "./tsconfig/bun.json",
-	"include": ["bin/**/*", "testing/**/*", "dependency-cruiser/**/*"],
+	"include": ["bin/**/*", "testing/**/*", "dependency-cruiser/**/*", "vite/**/*"],
+	// Listed explicitly: include skips a .mjs that has a .d.mts next to it.
+	"files": ["vite/index.mjs"],
 	"compilerOptions": {
 		"checkJs": true
 	}

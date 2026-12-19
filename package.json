@@ -6,7 +6,8 @@
 	"private": true,
 	"type": "module",
 	"bin": {
-		"fivem-build": "./bin/fivem-build.ts"
+		"fivem-build": "./bin/fivem-build.ts",
+		"dev-certs": "./bin/dev-certs.ts"
 	},
 	"files": [
 		"bin",
@@ -14,6 +15,7 @@
 		"dependency-cruiser",
 		"testing",
 		"tsconfig",
+		"vite",
 		"biome-manifest.json"
 	],
 	"scripts": {

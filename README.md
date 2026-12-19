@@ -232,6 +232,35 @@ Scripts : `bun check` voit que `tsconfig.json` n'a pas de fichiers et vérifie l
 "build": "bun run typecheck && vite build"
 ```
 
+#### Serveur de dev
+
+`id_toolbox/vite/index.mjs` donne deux briques pour `vite.config.ts` :
+
+```ts
+import { apiProxy, devHttps } from "id_toolbox/vite/index.mjs";
+
+export default defineConfig(({ command }) => ({
+	plugins: [react(), tailwindcss()],
+	server: {
+		port: 4200,
+		strictPort: true,
+		https: devHttps(command),
+		proxy: apiProxy("http://localhost:4201"),
+	},
+}));
+```
+
+- `apiProxy(target)` envoie `/api/*` à l'API sans le préfixe, avec les en-têtes `X-Forwarded-*` et les WebSockets, comme le nginx de production : front et API partagent l'origine, donc le cookie de session.
+- `devHttps(command)` sert `vite` et `vite preview` en HTTPS avec les certificats de `.certs/`, à la racine du repo (le dossier du `bun.lock`), et ne fait rien au build. Sans certificats, Vite refuse de démarrer : les cookies `__Host-` d'id_session exigent HTTPS.
+
+Les certificats viennent de `dev-certs`, qui demande [mkcert](https://github.com/FiloSottile/mkcert). Script du `package.json` racine, avec `.certs/` dans le `.gitignore` :
+
+```json
+"certs": "dev-certs"
+```
+
+`bun run certs` installe l'autorité locale de mkcert (une fois par machine), puis écrit `.certs/localhost.pem` et `.certs/localhost-key.pem` pour `localhost`, `127.0.0.1` et `::1`.
+
 ### Site Next.js
 
 `tsconfig.json` :
