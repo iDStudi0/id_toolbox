@@ -58,6 +58,7 @@ Dans un monorepo, chaque workspace déclare son `typecheck` (`bun check`) et, s'
 ## Règles communes
 
 - **tsconfig** : étendre par chemin, `./node_modules/id_toolbox/tsconfig/<preset>.json`, jamais par nom de package. Bun ignore sans erreur un `extends` comme `id_toolbox/tsconfig/…` et perdrait par exemple les décorateurs de `nest`. Au runtime, Bun ne suit pas non plus un `extends` enchaîné à l'intérieur de `node_modules` : un preset qui a besoin d'options au runtime (décorateurs) les déclare lui-même au lieu de les hériter.
+- **Décorateurs en production** : un projet `nest` ou `bot` dont l'image exécute les sources (`bun run src/index.ts`) redéclare `experimentalDecorators` et `emitDecoratorMetadata` dans son propre `tsconfig.json`. `bun install --production` n'installe pas `id_toolbox`, une devDependency : l'`extends` pointe alors vers un fichier absent, que Bun ignore sans erreur. Sans ces deux lignes, l'injection de dépendances marche en local et casse dans l'image. Un bundle produit par `bun build` dans une étape qui a les devDependencies n'est pas concerné.
 - **`types` et `paths`** restent dans le projet : ils dépendent de ses paquets et de son arborescence.
 - **Noms de scripts** : pas de script `check`, `fmt`, `lint`, `compile`, `test` ni `ci`, y compris dans les workspaces d'un monorepo. Un script `check`, `fmt`, `lint` ou `compile` remplace en silence la commande Bun du même nom (`bun check` lancerait Biome au lieu du typecheck), et `bun test` ou `bun ci` ignorent le leur : `bun test` dans un workspace Vitest lancerait le mauvais runner, d'où le nom `tests`. Pas de `quality:format` non plus, `quality:fix` formate déjà. `build` reste, car Vite, Next et les plateformes de déploiement l'attendent, mais `bun build` lance le bundler de Bun : les scripts se lancent toujours avec `bun run <script>`.
 
@@ -127,7 +128,7 @@ Comme un site Vite + React, avec `fivem-nui.json` à la place de `web.json` dans
 
 ### Serveur NestJS sous Bun
 
-`tsconfig.json` : comme Elysia, avec `nest.json` à la place de `bun.json`.
+`tsconfig.json` : comme Elysia, avec `nest.json` à la place de `bun.json`, et les décorateurs redéclarés si l'image exécute les sources (voir [Règles communes](#règles-communes)).
 
 `biome.json` :
 
@@ -142,7 +143,21 @@ Comme un site Vite + React, avec `fivem-nui.json` à la place de `web.json` dans
 
 ### Bot Discord (id_node)
 
-`tsconfig.json` : comme Elysia, avec `bot.json` à la place de `bun.json`.
+`tsconfig.json` : les décorateurs sont redéclarés exprès, car l'image d'un bot exécute les sources sans `id_toolbox` (voir [Règles communes](#règles-communes)).
+
+```json
+{
+	"extends": "./node_modules/id_toolbox/tsconfig/bot.json",
+	"compilerOptions": {
+		"experimentalDecorators": true,
+		"emitDecoratorMetadata": true,
+		"paths": {
+			"@/*": ["./src/*"]
+		}
+	},
+	"include": ["src/**/*", "tests/**/*"]
+}
+```
 
 `biome.json` :
 
