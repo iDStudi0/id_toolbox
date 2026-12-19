@@ -10,7 +10,7 @@ Outillage de dev partagé par les projets TypeScript d'iDStudio : ressources Fiv
 | UI NUI FiveM (Vite)     | `fivem-nui` + `bun` (`vite.config.ts`) | `base`          | `vite build`  |
 | Serveur Bun / Elysia    | `bun`                                  | `base`          | Bun           |
 | Serveur NestJS sous Bun | `nest`                                 | `base` + `nest` | Bun           |
-| Bot Discord (id_node)   | `bot`                                  | `base`          | Bun           |
+| Bot Discord (id_node)   | `bot`                                  | `base` + `bot`  | Bun           |
 | Site Vite + React       | `web` (src) + `bun` (`vite.config.ts`) | `base`          | `vite build`  |
 | Site Next.js            | `web`                                  | `base`          | `next build`  |
 
@@ -138,11 +138,22 @@ Comme un site Vite + React, avec `fivem-nui.json` à la place de `web.json` dans
 }
 ```
 
-`configs/nest` coupe deux règles qui cassent ou gênent NestJS. `useImportType` transformerait les imports injectés en `import type` : la metadata disparaît et l'injection de dépendances casse. `noUnusedFunctionParameters` signale à tort les paramètres décorés (`@Inject() private readonly x`). TypeScript couvre déjà les deux cas, avec `verbatimModuleSyntax` et `noUnusedParameters`.
+`configs/nest` coupe deux règles qui cassent ou gênent NestJS. `useImportType` transformerait les imports injectés en `import type` : la metadata disparaît et l'injection de dépendances casse. `noUnusedFunctionParameters` signale à tort les paramètres décorés (`@Inject() private readonly x`). TypeScript couvre déjà les deux cas, avec `verbatimModuleSyntax` et `noUnusedParameters`. Il active aussi `unsafeParameterDecoratorsEnabled`, sans lequel Biome ne sait pas lire un décorateur de paramètre.
 
 ### Bot Discord (id_node)
 
 `tsconfig.json` : comme Elysia, avec `bot.json` à la place de `bun.json`.
+
+`biome.json` :
+
+```json
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"extends": ["id_toolbox/configs/base", "id_toolbox/configs/bot"]
+}
+```
+
+`configs/bot` reprend de `nest` ce qui tient aux décorateurs : `useImportType` coupée et `unsafeParameterDecoratorsEnabled`. Il garde `noUnusedFunctionParameters`.
 
 ### Site Vite + React
 

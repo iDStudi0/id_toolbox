@@ -8,5 +8,10 @@
 				"noUnusedFunctionParameters": "off"
 			}
 		}
+	},
+	"javascript": {
+		"parser": {
+			"unsafeParameterDecoratorsEnabled": true
+		}
 	}
 }

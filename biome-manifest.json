@@ -1,5 +1,11 @@
 {
 	"$schema": "./node_modules/@biomejs/biome/manifest_schema.json",
 	"version": 1,
-	"configs": [{ "base": "./biome/base.json", "nest": "./biome/nest.json" }]
+	"configs": [
+		{
+			"base": "./biome/base.json",
+			"nest": "./biome/nest.json",
+			"bot": "./biome/bot.json"
+		}
+	]
 }
