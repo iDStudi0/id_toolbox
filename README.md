@@ -19,7 +19,7 @@ Outillage de dev partagé par les projets TypeScript d'iDStudio : ressources Fiv
 ```json
 "devDependencies": {
 	"@biomejs/biome": "^2.6.6",
-	"@types/bun": "^1.4.4",
+	"@types/bun": "^1.5.0",
 	"id_toolbox": "github:iDStudi0/id_toolbox#v3.3.0",
 	"typescript": "^7.0.2"
 }
@@ -59,7 +59,7 @@ Dans un monorepo, chaque workspace déclare son `typecheck` (`bun check`) et, s'
 
 - **tsconfig** : étendre par chemin, `./node_modules/id_toolbox/tsconfig/<preset>.json`, jamais par nom de package. Bun ignore sans erreur un `extends` comme `id_toolbox/tsconfig/…` et perdrait par exemple les décorateurs de `nest`. Au runtime, Bun ne suit pas non plus un `extends` enchaîné à l'intérieur de `node_modules` : un preset qui a besoin d'options au runtime (décorateurs) les déclare lui-même au lieu de les hériter.
 - **`types` et `paths`** restent dans le projet : ils dépendent de ses paquets et de son arborescence.
-- **Noms de scripts** : pas de script `check`, `fmt`, `test` ni `ci`, y compris dans les workspaces d'un monorepo. Un script `check` ou `fmt` remplace en silence la commande Bun du même nom (`bun check` lancerait Biome au lieu du typecheck), et `bun test` ou `bun ci` ignorent le leur : `bun test` dans un workspace Vitest lancerait le mauvais runner, d'où le nom `tests`. Pas de `quality:format` non plus, `quality:fix` formate déjà. `build` reste, car Vite, Next et les plateformes de déploiement l'attendent, mais `bun build` lance le bundler de Bun : les scripts se lancent toujours avec `bun run <script>`.
+- **Noms de scripts** : pas de script `check`, `fmt`, `lint`, `compile`, `test` ni `ci`, y compris dans les workspaces d'un monorepo. Un script `check`, `fmt`, `lint` ou `compile` remplace en silence la commande Bun du même nom (`bun check` lancerait Biome au lieu du typecheck), et `bun test` ou `bun ci` ignorent le leur : `bun test` dans un workspace Vitest lancerait le mauvais runner, d'où le nom `tests`. Pas de `quality:format` non plus, `quality:fix` formate déjà. `build` reste, car Vite, Next et les plateformes de déploiement l'attendent, mais `bun build` lance le bundler de Bun : les scripts se lancent toujours avec `bun run <script>`.
 
 ## Par type de projet
 
@@ -237,9 +237,9 @@ Les presets tsconfig, tous construits sur `tsconfig/base.json` :
 | `fivem-server` | FXServer, `node_version '22'`       | ES2024                    |                               |
 | `fivem-client` | client FiveM, V8 9.3 sans Node      | ES2022                    |                               |
 | `fivem-nui`    | CEF de FiveM, Chromium 144          | ES2025, DOM, DOM.Iterable | `web`                         |
-| `bun`          | Bun 1.4                             | ESNext                    | `types: ["bun"]`              |
-| `nest`         | Bun 1.4                             | ESNext                    | décorateurs legacy + metadata |
-| `bot`          | Bun 1.4                             | ESNext                    | `nest` + `exactOptional…`     |
+| `bun`          | Bun 1.5                             | ESNext                    | `types: ["bun"]`              |
+| `nest`         | Bun 1.5                             | ESNext                    | décorateurs legacy + metadata |
+| `bot`          | Bun 1.5                             | ESNext                    | `nest` + `exactOptional…`     |
 | `web`          | navigateurs (cible Vite par défaut) | ES2023, DOM, DOM.Iterable | `jsx: react-jsx`              |
 
 `web` s'arrête à ES2023 car ni Vite ni Next ne polyfillent : `Object.groupBy` (ES2024) casserait sur Safari 16. `fivem-nui` n'a pas cette contrainte : le NUI ne tourne que dans le Chromium embarqué par FiveM (`vendor/cef/cef_build_name.txt` dans citizenfx/fivem), indépendant du V8 des scripts client.
