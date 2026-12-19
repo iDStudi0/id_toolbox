@@ -44,13 +44,22 @@ Scripts communs :
 "quality:fix": "biome check --write ."
 ```
 
-`quality` vérifie sans rien écrire (lint, format et tri des imports, comme en CI), `quality:fix` corrige ce qui peut l'être. Les tests passent par `bun test`, sans script.
+`quality` vérifie sans rien écrire (lint, format et tri des imports, comme en CI), `quality:fix` corrige ce qui peut l'être. Les tests passent par `bun test`, sans script, sauf dans un monorepo.
+
+Dans un monorepo, chaque workspace déclare son `typecheck` (`bun check`) et, s'il a des tests, son `tests` (`bun test` ou `vitest run`). La racine les lance tous :
+
+```json
+"typecheck": "bun check && bun run --filter '*' typecheck",
+"tests": "bun run --filter '*' tests"
+```
+
+`bun check` couvre ici le tsconfig de la racine, souvent limité à `scripts/` : seul, il ignorerait les workspaces. Sans tsconfig à la racine, il échoue : ne garder que la partie `--filter`. `--filter '*'` ne relance pas la racine et saute les workspaces sans ce script.
 
 ## Règles communes
 
 - **tsconfig** : étendre par chemin, `./node_modules/id_toolbox/tsconfig/<preset>.json`, jamais par nom de package. Bun ignore sans erreur un `extends` comme `id_toolbox/tsconfig/…` et perdrait par exemple les décorateurs de `nest`. Au runtime, Bun ne suit pas non plus un `extends` enchaîné à l'intérieur de `node_modules` : un preset qui a besoin d'options au runtime (décorateurs) les déclare lui-même au lieu de les hériter.
 - **`types` et `paths`** restent dans le projet : ils dépendent de ses paquets et de son arborescence.
-- **Noms de scripts** : pas de script `check`, `fmt`, `test` ni `ci`. Un script `check` ou `fmt` remplace en silence la commande Bun du même nom (`bun check` lancerait Biome au lieu du typecheck), et `bun test` ou `bun ci` ignorent le leur. `build` reste, car Vite, Next et les plateformes de déploiement l'attendent, mais `bun build` lance le bundler de Bun : les scripts se lancent toujours avec `bun run <script>`.
+- **Noms de scripts** : pas de script `check`, `fmt`, `test` ni `ci`, y compris dans les workspaces d'un monorepo. Un script `check` ou `fmt` remplace en silence la commande Bun du même nom (`bun check` lancerait Biome au lieu du typecheck), et `bun test` ou `bun ci` ignorent le leur : `bun test` dans un workspace Vitest lancerait le mauvais runner, d'où le nom `tests`. Pas de `quality:format` non plus, `quality:fix` formate déjà. `build` reste, car Vite, Next et les plateformes de déploiement l'attendent, mais `bun build` lance le bundler de Bun : les scripts se lancent toujours avec `bun run <script>`.
 
 ## Par type de projet
 
