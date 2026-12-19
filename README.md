@@ -392,6 +392,7 @@ TypeScript (`base.json`) :
 - `noUncheckedIndexedAccess` : `arr[i]` et `record[key]` sont typés `T | undefined`.
 - `noPropertyAccessFromIndexSignature` : une clé non déclarée s'écrit `record["key"]`, pas `record.key` (ex. `process.env["FOO"]`).
 - `noImplicitOverride` : le mot-clé `override` est obligatoire quand une méthode redéfinit celle d'un parent.
+- `noUncheckedSideEffectImports` : un import sans nom (`import "./styles.css"`) doit se résoudre, une faute dans le chemin est une erreur.
 - `verbatimModuleSyntax` : un import utilisé seulement comme type s'écrit `import type`.
 - `allowImportingTsExtensions` : les imports peuvent finir en `.ts`.
 - `noEmit` : TypeScript ne fait que vérifier, ce sont Bun, Vite ou Next qui buildent.
