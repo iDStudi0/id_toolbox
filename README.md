@@ -273,6 +273,53 @@ coveragePathIgnorePatterns = ["../**"]
 coverageThreshold = { lines = 1.0, functions = 1.0 }
 ```
 
+## Règles de structure
+
+`id_toolbox/dependency-cruiser/index.mjs` donne deux configs [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) pour un site Elysia + Vite : `api()` pour l'API, `web()` pour le front. Le projet installe `dependency-cruiser` (≥ 18.9.0, peerDependency optionnelle) et `typescript` ≥ 7.1 : avec TypeScript 7.0, dependency-cruiser ne lit pas les sources et passe quand même, avec un graphe incomplet et le seul avertissement `missing-tsc-transpiler`.
+
+Chaque workspace lance sa config depuis son dossier : les règles partent de `src/` et `tests/`, et l'alias `@/` vient de son tsconfig (`tsconfig.json` pour l'API, `tsconfig.app.json` pour le front).
+
+`apps/api/.dependency-cruiser.mjs` :
+
+```js
+import { api } from "id_toolbox/dependency-cruiser/index.mjs";
+
+export default api({
+	publicModules: ["auth/auth.plugin.ts", "content/content.service.ts"],
+});
+```
+
+`apps/web/.dependency-cruiser.mjs` :
+
+```js
+import { web } from "id_toolbox/dependency-cruiser/index.mjs";
+
+export default web();
+```
+
+Scripts, dans chaque workspace puis à la racine (qui ne se relance pas elle-même et saute les workspaces sans ce script) :
+
+```json
+"check:structure": "depcruise src --config .dependency-cruiser.mjs --output-type err"
+```
+
+```json
+"check:structure": "bun run --filter '*' check:structure"
+```
+
+Les deux configs interdisent les cycles (`no-circular`) et les imports non résolus (`no-unresolvable`). `api()` ajoute :
+
+- `routes-only-from-app` : seul `src/app.ts` importe les `*.routes.ts` ;
+- `http-layer-no-prisma` : `src/app.ts` et les `*.routes.ts`, `*.model.ts` et `*.plugin.ts` passent par un service, jamais par `src/prisma/` ;
+- `elysia-only-in-http-layer` : `elysia` et `@elysiajs/*` ne s'importent que dans ces mêmes fichiers ;
+- `module-public-api` : un module de `src/modules/<nom>/` n'en importe un autre que par les fichiers de `publicModules`, en chemins depuis `src/modules/` ;
+- `shared-layers-know-nothing` : `src/lib/`, `src/config/` et `src/prisma/` n'importent pas les modules ;
+- `no-test-file-in-src` et `no-test-code-in-prod` : les tests vivent dans `tests/`, et `src/` ne les importe jamais.
+
+`web()` ajoute `lib-below-ui` (`src/lib/` n'importe ni `components/` ni `pages/`) et `components-below-pages`.
+
+Les `import type` comptent. Le parcours s'arrête à `node_modules`, aux clients Prisma générés (`src/prisma/<nom>/`) et à ce qui sort du workspace (`../`), que chaque workspace vérifie de son côté. Le résultat est un objet de config ordinaire : un projet y ajoute ses propres règles dans `forbidden` avant de l'exporter. Une API NestJS n'a ni `app.ts` ni `*.routes.ts` et garde sa propre config.
+
 ## Ce que la config impose
 
 Les presets tsconfig, tous construits sur `tsconfig/base.json` :

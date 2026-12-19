@@ -1,4 +1,7 @@
 {
 	"extends": "./tsconfig/bun.json",
-	"include": ["bin/**/*", "testing/**/*"]
+	"include": ["bin/**/*", "testing/**/*", "dependency-cruiser/**/*"],
+	"compilerOptions": {
+		"checkJs": true
+	}
 }
