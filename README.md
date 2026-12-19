@@ -13,6 +13,7 @@ Outillage de dev partagé par les projets TypeScript d'iDStudio : ressources Fiv
 | Bot Discord (id_node)   | `bot`                                  | `base` + `bot`  | Bun           |
 | Site Vite + React       | `web` (src) + `bun` (`vite.config.ts`) | `base`          | `vite build`  |
 | Site Next.js            | `web`                                  | `base`          | `next build`  |
+| Bibliothèque publiée    | celui du projet + `declarations`       | `base`          | Bun + `tsc`   |
 
 ## Installation
 
@@ -169,6 +170,24 @@ Comme un site Vite + React, avec `fivem-nui.json` à la place de `web.json` dans
 ```
 
 `configs/bot` reprend de `nest` ce qui tient aux décorateurs : `useImportType` coupée et `unsafeParameterDecoratorsEnabled`. Il garde `noUnusedFunctionParameters`.
+
+### Bibliothèque publiée
+
+Une bibliothèque publiée sur GitHub Packages build son JS avec `bun build`, puis ses déclarations avec `tsc -p tsconfig.build.json`. `tsconfig.build.json` étend le tsconfig du projet et `declarations` :
+
+```json
+{
+	"extends": ["./tsconfig.json", "./node_modules/id_toolbox/tsconfig/declarations.json"],
+	"compilerOptions": {
+		"rootDir": "./src",
+		"outDir": "./dist"
+	},
+	"include": ["src"],
+	"exclude": ["src/**/*.test.ts"]
+}
+```
+
+`declarations` n'émet que les `.d.ts` et interdit les imports en `.ts`, qui resteraient tels quels dans les déclarations publiées. `rootDir`, `outDir` et `include` restent dans le projet : un chemin relatif se lit depuis le fichier qui le déclare. Pas de `declarationMap` tant que le package ne publie pas `src/`, sinon les maps pointent dans le vide.
 
 ### Site Vite + React
 
