@@ -410,7 +410,7 @@ Biome (`configs/base`) :
 
 ## CI
 
-Workflows réutilisables et action, épinglés par SHA sur le commit du tag de la devDependency, la version en commentaire (`@<sha> # vX.Y.Z`) :
+Workflows réutilisables et action, épinglés par SHA sur le commit du tag de la devDependency, la version en commentaire (`@<sha> # vX.Y.Z`). Dans les exemples, `<sha>` est à remplacer par le commit du tag (`git rev-parse vX.Y.Z^{commit}` dans un clone du toolbox) :
 
 - `checks.yml` : installe Bun (`.bun-version`) et les dépendances, vérifie que `packageManager` (`bun@<version>`) et `engines.bun` du `package.json` racine, s'ils sont présents, s'accordent avec `.bun-version`, puis lance les étapes activées. `quality`, `typecheck` et `test` (`bun test --pass-with-no-tests`) sont actives par défaut, `build` (`bun run build`) non. `test-reports: true` ajoute la couverture lcov et un rapport JUnit, publiés en artifact. `test-script: true` lance `bun run tests` à la place, pour un monorepo où chaque workspace a ses propres tests (`test-reports` ne s'applique alors pas). `runner-labels` (JSON, `["ubuntu-slim"]` par défaut : 1 vCPU, ~5 Go de RAM, sans Docker) choisit le runner : un projet lourd (gros `next build`, Docker dans les tests) passe `'["ubuntu-latest"]'`.
 - `github-release.yml` : vérifie que le tag correspond à la version du `package.json`, ou du `Cargo.toml` à défaut, et crée la release GitHub avec des notes générées, en prerelease pour un tag `-xxx`. `runner-labels` (JSON) pour un runner self-hosted, qui doit avoir `gh`. Dans un monorepo, `package-dir` désigne le dossier du manifeste et `tag-prefix` (`v` par défaut) le préfixe du tag, par exemple `id_session-v`.
@@ -451,7 +451,7 @@ concurrency:
 jobs:
   checks:
     if: ${{ !github.event.pull_request.draft }}
-    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.0
     permissions:
       contents: read
       packages: read
@@ -481,7 +481,7 @@ concurrency:
 
 jobs:
   workflows-lint:
-    uses: iDStudi0/id_toolbox/.github/workflows/workflows-lint.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/workflows-lint.yml@<sha> # v4.0.0
     permissions:
       contents: read
 ```
@@ -504,14 +504,14 @@ concurrency:
 
 jobs:
   checks:
-    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.0
     permissions:
       contents: read
       packages: read
 
   release:
     needs: checks
-    uses: iDStudi0/id_toolbox/.github/workflows/github-release.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/github-release.yml@<sha> # v4.0.0
     permissions:
       contents: write
 ```
@@ -521,7 +521,7 @@ Une lib publiée sur GitHub Packages insère la publication entre les deux :
 ```yaml
 jobs:
   checks:
-    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/checks.yml@<sha> # v4.0.0
     permissions:
       contents: read
       packages: read
@@ -530,14 +530,14 @@ jobs:
 
   publish:
     needs: checks
-    uses: iDStudi0/id_toolbox/.github/workflows/publish-package.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/publish-package.yml@<sha> # v4.0.0
     permissions:
       contents: read
       packages: write
 
   release:
     needs: publish
-    uses: iDStudi0/id_toolbox/.github/workflows/github-release.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/github-release.yml@<sha> # v4.0.0
     permissions:
       contents: write
 ```
@@ -549,7 +549,7 @@ Une ressource FiveM vérifie sa version dans son propre job de release :
   with:
     persist-credentials: false
 
-- uses: iDStudi0/id_toolbox/.github/actions/fivem-version-check@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+- uses: iDStudi0/id_toolbox/.github/actions/fivem-version-check@<sha> # v4.0.0
   with:
     tag: ${{ github.ref_name }}
 ```
@@ -559,7 +559,7 @@ Un projet Docker déployé sur un runner self-hosted construit ses images, dépl
 ```yaml
 jobs:
   build:
-    uses: iDStudi0/id_toolbox/.github/workflows/bake-push.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/bake-push.yml@<sha> # v4.0.0
     permissions:
       contents: read
       packages: write
@@ -580,7 +580,7 @@ jobs:
 
   prune:
     needs: deploy
-    uses: iDStudi0/id_toolbox/.github/workflows/ghcr-prune.yml@6077bfaf8b8fd85cf218ec0d0afe4885c14093ae # v4.0.0
+    uses: iDStudi0/id_toolbox/.github/workflows/ghcr-prune.yml@<sha> # v4.0.0
     permissions:
       packages: write
     with:
@@ -600,7 +600,7 @@ bun run typecheck
 bun run quality:fix
 ```
 
-Publier une version : mettre à jour `version` dans `package.json`, committer, puis pousser un tag `vX.Y.Z`.
+Publier une version : mettre à jour `version` dans `package.json` et la version des exemples de ce README (devDependency et `uses:`), committer, puis pousser un tag `vX.Y.Z`.
 
 - **patch** : correction sans effet sur les projets.
 - **minor** : ajout qui ne casse rien (nouveau preset, nouvelle option de `fivem-build`).
