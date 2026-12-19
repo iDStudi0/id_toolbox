@@ -263,6 +263,8 @@ Biome (`configs/base`) :
 - Syntaxe Tailwind (`@theme`, `@apply`…) acceptée dans le CSS.
 - `.gitignore` respecté, `dist/` ignoré.
 - `useLiteralKeys` coupée : elle réécrirait `record["key"]` en `record.key`, ce que refuse `noPropertyAccessFromIndexSignature`.
+- `noNonNullAssertion` en erreur : `x!` fait taire `noUncheckedIndexedAccess` sans rien vérifier à l'exécution. On traite le `undefined` (`?? défaut`, `if (!x) throw …`). Son correctif (`?.` à la place de `!`) change le comportement, donc `quality:fix` ne l'applique pas : il faut `--unsafe`, et relire chaque cas.
+- `noExplicitAny` en erreur : un `any` coupe le typage de tout ce qui en dérive. On passe par `unknown` et un narrowing, un générique ou un parsing Zod.
 - Les règles React et Next s'activent toutes seules quand ces dépendances sont dans le `package.json`.
 
 ## CI
