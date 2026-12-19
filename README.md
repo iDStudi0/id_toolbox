@@ -600,7 +600,7 @@ bun run typecheck
 bun run quality:fix
 ```
 
-Publier une version : mettre à jour `version` dans `package.json` et la version des exemples de ce README (devDependency et `uses:`), committer, puis pousser un tag `vX.Y.Z`.
+Publier une version : mettre à jour `version` dans `package.json` et la version des exemples de ce README (devDependency et `uses:`), committer, puis pousser un tag `vX.Y.Z`. La release échoue si un exemple n'est pas à la version du tag.
 
 - **patch** : correction sans effet sur les projets.
 - **minor** : ajout qui ne casse rien (nouveau preset, nouvelle option de `fivem-build`).

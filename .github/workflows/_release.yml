@@ -16,8 +16,30 @@ jobs:
       contents: read
       packages: read
 
+  readme:
+    name: README versions
+    runs-on: ubuntu-slim
+
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check the README examples match the tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          readme=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/README.md?ref=$GITHUB_REF_NAME")
+          current="(#|@<sha> # )${GITHUB_REF_NAME//./\\.}(\"|\$)"
+          if stale=$(grep -nE 'iDStudi0/id_toolbox[/#]' <<<"$readme" | grep -vE "$current"); then
+            echo "$stale"
+            echo "::error file=README.md::Some README examples do not use '<sha>' with $GITHUB_REF_NAME."
+            exit 1
+          fi
+
   release:
-    needs: checks
+    needs: [checks, readme]
     uses: $/.github/workflows/github-release.yml
     permissions:
       contents: write
