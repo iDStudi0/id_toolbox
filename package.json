@@ -13,6 +13,7 @@
 		"bin",
 		"biome",
 		"dependency-cruiser",
+		"nginx",
 		"testing",
 		"tsconfig",
 		"vite",

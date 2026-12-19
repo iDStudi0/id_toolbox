@@ -261,6 +261,25 @@ Les certificats viennent de `dev-certs`, qui demande [mkcert](https://github.com
 
 `bun run certs` installe l'autorité locale de mkcert (une fois par machine), puis écrit `.certs/localhost.pem` et `.certs/localhost-key.pem` pour `localhost`, `127.0.0.1` et `::1`.
 
+#### Image nginx
+
+`id_toolbox/nginx/security-headers.conf` pose les en-têtes de sécurité communs : `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`. HSTS n'y est pas : le nginx de l'hôte (`roles/nginx` d'id_infra) le pose déjà, et un second en-tête ferait doublon. Il active aussi `add_header_inherit merge` (nginx ≥ 1.29.3) : un `add_header` dans une `location`, comme un `Cache-Control`, s'ajoute à ceux du `server` au lieu de les effacer. La CSP, propre à chaque site, reste dans son `nginx.conf`.
+
+L'étape nginx du Dockerfile le copie depuis l'étape qui a installé les dépendances :
+
+```dockerfile
+COPY --from=web-build /app/node_modules/id_toolbox/nginx/security-headers.conf /etc/nginx/security-headers.conf
+```
+
+Et `nginx.conf` l'inclut dans le bloc `server` :
+
+```nginx
+server {
+    include /etc/nginx/security-headers.conf;
+    add_header Content-Security-Policy "default-src 'self'; …" always;
+}
+```
+
 ### Site Next.js
 
 `tsconfig.json` :
