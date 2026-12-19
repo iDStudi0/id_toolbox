@@ -65,6 +65,24 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: bun install --frozen-lockfile
 
+      - name: Bun version
+        id: bun-version
+        if: ${{ !cancelled() && steps.setup-bun.outcome == 'success' }}
+        run: |
+          version=$(tr -d '[:space:]' < .bun-version)
+          package_manager=$(jq -r '.packageManager // empty' package.json)
+          engines=$(jq -r '.engines.bun // empty' package.json)
+          status=0
+          if [ -n "$package_manager" ] && [ "$package_manager" != "bun@$version" ]; then
+            echo "::error file=package.json::packageManager is $package_manager but .bun-version is $version."
+            status=1
+          fi
+          if [ -n "$engines" ] && ! bun -e 'process.exit(Bun.semver.satisfies(Bun.argv[1], Bun.argv[2]) ? 0 : 1)' "$version" "$engines"; then
+            echo "::error file=package.json::engines.bun ($engines) does not accept .bun-version ($version)."
+            status=1
+          fi
+          exit "$status"
+
       - name: Lint & format
         id: quality
         if: ${{ !cancelled() && steps.install.outcome == 'success' && inputs.quality }}
@@ -120,6 +138,7 @@ jobs:
             echo "| Check | Résultat |"
             echo "| --- | --- |"
             echo "| Install (bun install) | ${{ steps.install.outcome }} |"
+            echo "| Bun version (.bun-version, package.json) | ${{ steps.bun-version.outcome }} |"
             echo "| Lint & format (biome ci) | ${{ steps.quality.outcome }} |"
             echo "| Typecheck (bun check) | ${{ steps.typecheck.outcome }} |"
             echo "| Tests (bun test) | ${{ steps.test.outcome }} |"
