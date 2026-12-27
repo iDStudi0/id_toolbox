@@ -21,12 +21,17 @@ Outillage de dev partagé par les projets TypeScript d'iDStudio : ressources Fiv
 "devDependencies": {
 	"@biomejs/biome": "^2.6.11",
 	"@types/bun": "^1.5.0",
-	"id_toolbox": "github:iDStudi0/id_toolbox#v4.0.1",
-	"typescript": "^7.1.2"
+	"id_toolbox": "github:iDStudi0/id_toolbox#v4.0.1"
 }
 ```
 
-`@biomejs/biome` (≥ 2.6.11, comme la peerDependency) et `typescript` restent des dépendances de chaque projet. `@types/bun` aussi, sauf pour un site Next.js : les presets `bun`, `nest` et `bot` déclarent `"types": ["bun"]` (globales Bun et Node, `bun:test`). Un projet qui définit son propre `types` remplace cette liste et doit y remettre `"bun"`.
+`@biomejs/biome` (≥ 2.6.11, comme la peerDependency) reste une dépendance de chaque projet. `@types/bun` aussi, sauf pour un site Next.js : les presets `bun`, `nest` et `bot` déclarent `"types": ["bun"]` (globales Bun et Node, `bun:test`). Un projet qui définit son propre `types` remplace cette liste et doit y remettre `"bun"`.
+
+`typescript` n'est pas nécessaire au typecheck : `bun check` est intégré à Bun. Un projet ne l'ajoute (`"typescript": "^7.1.2"`) que si un de ses outils s'en sert :
+
+- `next build`, pour un site Next.js ;
+- `tsc`, pour les déclarations d'une bibliothèque publiée ;
+- dependency-cruiser, pour les [règles de structure](#règles-de-structure).
 
 `biome.json`, identique partout sauf NestJS :
 
