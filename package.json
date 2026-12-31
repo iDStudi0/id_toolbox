@@ -25,13 +25,13 @@
 		"quality:fix": "biome check --write ."
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.11",
+		"@biomejs/biome": "^2.6.12",
 		"@types/bun": "^1.5.0",
 		"dependency-cruiser": "^18.9.1",
 		"typescript": "^7.1.2"
 	},
 	"peerDependencies": {
-		"@biomejs/biome": "^2.6.11",
+		"@biomejs/biome": "^2.6.12",
 		"dependency-cruiser": "^18.9.0"
 	},
 	"peerDependenciesMeta": {
